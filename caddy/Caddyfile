@@ -1,0 +1,22 @@
+# Caddyfile for centroid.is subdomains (with fc prefix)
+
+# Appwrite API endpoint
+appwrite.fc.centroid.is {
+    reverse_proxy appwrite:80
+}
+
+# Colyseus WebSocket game server
+colyseus.fc.centroid.is {
+    reverse_proxy colyseus:2567
+}
+
+# Mediasoup SFU and TURN relay
+video.fc.centroid.is {
+    # Proxy WebRTC signaling and media over HTTPS (4443)
+    reverse_proxy mediasoup:4443
+
+    # Proxy TURN/STUN (TCP/UDP) at /turn path
+    handle_path /turn* {
+        reverse_proxy coturn:3478
+    }
+}

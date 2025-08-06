@@ -1,0 +1,57 @@
+services:
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+
+  appwrite:
+    image: appwrite/appwrite:latest
+    depends_on:
+      - caddy
+    environment:
+      - _APP_DOMAIN=appwrite.centroid.is
+      - _APP_DOMAIN_TARGET=appwrite
+    expose:
+      - "80"
+      - "443"
+
+  colyseus:
+    build:
+      context: ./colyseus-server
+    depends_on:
+      - appwrite
+    environment:
+      - PORT=2567
+    expose:
+      - "2567"
+
+  mediasoup:
+    build:
+      context: ./mediasoup-server
+    depends_on:
+      - coturn
+    environment:
+      - HOST_IP=153.92.133.244
+    expose:
+      - "4443"
+
+  coturn:
+    image: instrumentisto/coturn:latest
+    environment:
+      - REALM=centroid.is
+      - LISTENING_PORT=3478
+      - MIN_PORT=49152
+      - MAX_PORT=65535
+      - TURN_USERNAME=turnuser
+      - TURN_PASSWORD=turnpass
+
+volumes:
+  caddy_data:
+  caddy_config:
